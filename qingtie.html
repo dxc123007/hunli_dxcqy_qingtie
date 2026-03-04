@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>我们结婚啦！</title>
+    <style>
+        /* --- 全局样式 --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: "KaiTi", "楷体", "Microsoft YaHei", sans-serif;
+            background-color: #f8f4f0;
+            color: #333;
+            overflow-x: hidden;
+            line-height: 1.6;
+            font-size: 16px;
+            /* 优化手机端滚动 */
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* --- 页面通用结构 --- */
+        .page {
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* --- 1. 封面页 (图片) --- */
+        #cover-page {
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-color: #fce4ec; /* 备用背景色 */
+        }
+
+        #cover-page::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.2); /* 添加遮罩让文字更清晰 */
+            z-index: 1;
+        }
+
+        #cover-page .cover-overlay {
+            z-index: 2;
+        }
+
+        .cover-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.3));
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .cover-overlay > div {
+            font-size: 1.15rem;
+            color: #d22b2b;
+            margin-bottom: 25px;
+            text-shadow: 1px 1px 3px rgba(255, 255, 255, 0.9), 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* --- 2. 详细内容页 (图片) --- */
+        #detail-page {
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-color: #fff5f5; /* 备用背景色 */
+        }
+
+        #detail-page::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.15);
+            z-index: 1;
+        }
+
+        #detail-page .detail-overlay {
+            z-index: 2;
+        }
+
+        .detail-overlay {
+            position: absolute;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+            padding: 0 20px;
+        }
+
+        /* --- 3. 导航页 --- */
+        #nav-page {
+            background: linear-gradient(135deg, #fff5f5 0%, #fff 100%);
+            padding: 60px 15px 30px;
+        }
+
+        .nav-container {
+            width: 100%;
+            max-width: 100%;
+            background: white;
+            padding: 25px 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .nav-title {
+            font-size: 1.6rem;
+            color: #d22b2b;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .nav-subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 1rem;
+        }
+
+        /* --- 导航卡片 --- */
+        .nav-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .nav-card {
+            background: #fff9f9;
+            border: 2px solid #d22b2b;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            /* 移除手机端的点击高亮 */
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .nav-card:active {
+            background: #d22b2b;
+            transform: scale(0.98);
+        }
+
+        .nav-card:active h3,
+        .nav-card:active p {
+            color: white;
+        }
+
+        .nav-card h3 {
+            color: #d22b2b;
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+        }
+
+        .nav-card p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* --- 功能区域 --- */
+        .section-container {
+            display: none;
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 2px dashed #ddd;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-container.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            color: #d22b2b;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        /* --- 表单样式 --- */
+        form {
+            text-align: left;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 14px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px; /* 防止iOS自动缩放 */
+            font-family: inherit;
+            /* 移除iOS默认样式 */
+            -webkit-appearance: none;
+            -webkit-border-radius: 8px;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #d22b2b;
+            box-shadow: 0 0 0 3px rgba(210, 43, 43, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: #d22b2b;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: bold;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .submit-btn:active {
+            background: #b02222;
+            transform: scale(0.98);
+        }
+
+        /* --- 地图样式 --- */
+        .map-container {
+            width: 100%;
+            height: 280px;
+            background: #f0f0f0;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+        }
+
+        .location-info {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #fff9f9;
+            border-radius: 10px;
+        }
+
+        .location-info p {
+            margin: 5px 0;
+        }
+
+        /* --- 按钮样式 --- */
+        .btn {
+            padding: 10px 24px;
+            background: rgba(210, 43, 43, 0.9);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 2px 8px rgba(210, 43, 43, 0.25);
+            font-weight: normal;
+            -webkit-tap-highlight-color: transparent;
+            backdrop-filter: blur(5px);
+        }
+
+        .btn:active {
+            background: rgba(176, 34, 34, 0.9);
+            transform: scale(0.95);
+        }
+
+        /* --- 音乐控制 --- */
+        #music-btn {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            z-index: 1000;
+            font-size: 1.6rem;
+            color: #d22b2b;
+            cursor: pointer;
+            animation: beat 1.5s infinite ease-in-out;
+            background: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        @keyframes beat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        /* --- 返回按钮 --- */
+        .back-btn {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            padding: 6px 14px;
+            background: rgba(255,255,255,0.85);
+            color: #d22b2b;
+            border: 1.5px solid rgba(210, 43, 43, 0.6);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+            z-index: 100;
+            font-size: 0.8rem;
+            font-weight: normal;
+            -webkit-tap-highlight-color: transparent;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            backdrop-filter: blur(5px);
+        }
+
+        .back-btn:active {
+            background: rgba(210, 43, 43, 0.9);
+            color: white;
+            transform: scale(0.95);
+        }
+
+        /* --- 花瓣效果 --- */
+        .petal {
+            position: fixed;
+            top: -50px;
+            pointer-events: none;
+            z-index: 3;
+            font-size: 20px;
+        }
+
+        @keyframes petalDrop {
+            0% {
+                top: -50px;
+                opacity: 0;
+                transform: translateX(0) rotate(0deg);
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                top: 110vh;
+                opacity: 0;
+                transform: translateX(30px) rotate(360deg);
+            }
+        }
+
+        /* --- 花瓣开关按钮 --- */
+        .petal-toggle {
+            position: fixed;
+            top: 70px;
+            right: 15px;
+            z-index: 1000;
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #d22b2b;
+            border: 1.5px solid #d22b2b;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .petal-toggle.active {
+            background: rgba(210, 43, 43, 0.9);
+            color: white;
+        }
+
+        /* --- 开门动画效果 --- */
+        .door-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            pointer-events: none;
+            display: none;
+        }
+
+        .door-overlay.active {
+            display: block;
+        }
+
+        .door-single {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            background-size: cover;
+            background-position: center;
+            pointer-events: none;
+            transform-origin: left;
+        }
+
+        .door-overlay.opening .door-single {
+            animation: openDoorSingle 1.2s ease-in-out forwards;
+        }
+
+        @keyframes openDoorSingle {
+            0% {
+                transform: perspective(1000px) rotateY(0deg);
+            }
+            100% {
+                transform: perspective(1000px) rotateY(-100deg);
+            }
+        }
+
+        /* 桌面端适配 (屏幕宽度 > 768px) --- */
+        @media (min-width: 769px) {
+            body {
+                font-size: 18px;
+            }
+
+            /* 页面居中显示，限制最大宽度 */
+            .page {
+                max-width: 480px;
+                margin: 0 auto;
+                min-height: 100vh;
+            }
+
+            /* 导航页特殊处理 */
+            #nav-page {
+                max-width: 100%;
+                padding: 80px 20px 40px;
+            }
+
+            .nav-container {
+                max-width: 600px;
+                margin: 0 auto;
+                padding: 35px 30px;
+            }
+
+            /* 导航卡片横向排列 */
+            .nav-cards {
+                flex-direction: row;
+                gap: 20px;
+            }
+
+            .nav-card {
+                flex: 1;
+                padding: 25px 20px;
+                transition: all 0.3s;
+            }
+
+            .nav-card:hover {
+                background: #d22b2b;
+                transform: translateY(-5px);
+                box-shadow: 0 8px 20px rgba(210, 43, 43, 0.3);
+            }
+
+            .nav-card:hover h3,
+            .nav-card:hover p {
+                color: white;
+            }
+
+            /* 按钮鼠标悬停效果 */
+            .btn:hover {
+                background: rgba(176, 34, 34, 0.95);
+                transform: scale(1.05);
+            }
+
+            .submit-btn:hover {
+                background: #b02222;
+                transform: scale(1.02);
+            }
+
+            /* 返回按钮悬停效果 */
+            .back-btn:hover {
+                background: rgba(210, 43, 43, 0.9);
+                color: white;
+            }
+
+            /* 音乐按钮悬停效果 */
+            #music-btn:hover {
+                transform: scale(1.1);
+            }
+
+            /* 花瓣开关悬停效果 */
+            .petal-toggle:hover {
+                background: rgba(210, 43, 43, 0.9);
+                color: white;
+            }
+
+            /* 地图容器更高 */
+            .map-container {
+                height: 350px;
+            }
+
+            /* 标题字体更大 */
+            .nav-title {
+                font-size: 2rem;
+            }
+
+            .nav-subtitle {
+                font-size: 1.1rem;
+            }
+
+            /* 调整遮罩层的最大宽度 */
+            .cover-overlay,
+            .detail-overlay {
+                max-width: 480px;
+                margin: 0 auto;
+            }
+
+            .cover-overlay > div {
+                font-size: 1.3rem;
+            }
+
+            /* 移除触摸相关的高亮效果 */
+            * {
+                -webkit-tap-highlight-color: auto;
+            }
+
+            /* 优化滚动条样式 */
+            ::-webkit-scrollbar {
+                width: 10px;
+            }
+
+            ::-webkit-scrollbar-track {
+                background: #f1f1f1;
+            }
+
+            ::-webkit-scrollbar-thumb {
+                background: #d22b2b;
+                border-radius: 5px;
+            }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: #b02222;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 音乐控制按钮 -->
+    <div id="music-btn" onclick="toggleMusic()">🎵</div>
+
+    <!-- 花瓣开关按钮 -->
+    <button id="petal-toggle" class="petal-toggle active" onclick="togglePetals()">🌸 花瓣飘</button>
+
+    <!-- 开门动画遮罩层 -->
+    <div id="door-overlay" class="door-overlay">
+        <div class="door-single" id="door-single"></div>
+    </div>
+
+    <!-- 1. 封面页 -->
+    <div id="cover-page" class="page">
+        <!-- 在此处设置封面图片 -->
+        <div class="cover-overlay">
+            <div style="font-size: 1.5rem; color: #d22b2b; margin-bottom: 20px;">✨ 诚挚邀请 ✨</div>
+            <button class="btn" onclick="scrollToPage('detail-page')">翻开请帖</button>
+            <div style="margin-top: 25px; font-size: 0.8rem; color: rgba(102, 102, 102, 0.7);">↓ 向下滑动 ↓</div>
+        </div>
+    </div>
+
+    <!-- 2. 详细内容页 -->
+    <div id="detail-page" class="page">
+        <!-- 在此处设置详细内容图片 -->
+        <div class="detail-overlay">
+            <button class="btn" onclick="scrollToPage('nav-page')">查看详情</button>
+            <div style="margin-top: 18px; font-size: 0.8rem; color: rgba(102, 102, 102, 0.7);">↓ 继续下滑 ↓</div>
+        </div>
+    </div>
+
+    <!-- 3. 导航页 -->
+    <div id="nav-page" class="page">
+        <button class="back-btn" onclick="scrollToPage('cover-page')">← 返回封面</button>
+
+        <div class="nav-container">
+            <div style="text-align: center; margin-bottom: 12px; font-size: 0.75rem; color: rgba(153, 153, 153, 0.7);">↑ 上滑返回封面 ↑</div>
+            <h2 class="nav-title">🎊 婚礼邀请函 🎊</h2>
+            <p class="nav-subtitle">2026年5月2日 · 嘉定公馆</p>
+
+            <!-- 导航卡片 -->
+            <div class="nav-cards">
+                <div class="nav-card" onclick="showSection('rsvp-section')">
+                    <h3>📝 在线回执</h3>
+                    <p>请填写您的出席信息</p>
+                </div>
+                <div class="nav-card" onclick="showSection('map-section')">
+                    <h3>📍 导航地图</h3>
+                    <p>查看婚礼地点位置</p>
+                </div>
+                <div class="nav-card" onclick="showSection('contact-section')">
+                    <h3>📞 联系我们</h3>
+                    <p>有疑问随时联系</p>
+                </div>
+            </div>
+
+            <!-- 功能区域 -->
+            <div id="rsvp-section" class="section-container">
+                <h3 class="section-title">📝 宾客回执</h3>
+                <form id="rsvp-form">
+                    <div class="form-group">
+                        <label>姓名 *</label>
+                        <input type="text" placeholder="请输入您的姓名" required>
+                    </div>
+                    <div class="form-group">
+                        <label>联系电话 *</label>
+                        <input type="tel" placeholder="请输入手机号码" required>
+                    </div>
+                    <div class="form-group">
+                        <label>出席人数 *</label>
+                        <input type="number" placeholder="例如：2" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>您的祝福</label>
+                        <textarea placeholder="留下您的美好祝愿..."></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">提交报名</button>
+                </form>
+            </div>
+
+            <div id="map-section" class="section-container">
+                <h3 class="section-title">📍 婚礼地点</h3>
+                <div class="location-info">
+                    <p><strong>🏛️ 嘉定公馆</strong></p>
+                    <p style="color: #666; margin-top: 10px;">地址：上海市嘉定区XX路XX号</p>
+                    <p style="color: #666; margin-top: 5px;">时间：2026年5月2日 18:00</p>
+                </div>
+                <div class="map-container">
+                    <p>地图加载中...</p>
+                    <!-- 可在此处嵌入高德或百度地图iframe -->
+                </div>
+            </div>
+
+            <div id="contact-section" class="section-container">
+                <h3 class="section-title">📞 联系我们</h3>
+                <div class="location-info">
+                    <p style="margin-bottom: 15px;"><strong>👫 新郎：张三</strong></p>
+                    <p style="color: #666;">电话：138-XXXX-XXXX</p>
+                </div>
+                <div class="location-info">
+                    <p style="margin-bottom: 15px;"><strong>👫 新娘：李四</strong></p>
+                    <p style="color: #666;">电话：139-XXXX-XXXX</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 背景音乐 -->
+    <audio id="bg-music" loop>
+        <source src="https://www.example.com/your-wedding-music.mp3" type="audio/mpeg">
+        您的浏览器不支持音频标签。
+    </audio>
+
+    <script>
+        // 设置封面和详情页的背景图片
+        document.addEventListener('DOMContentLoaded', function() {
+            // 封面图片
+            const coverImageUrl = 'pic1.webp';
+            const detailImageUrl = 'pic2.webp';
+
+            // 优化图片加载函数
+            function loadBackgroundImage(elementId, imageUrl) {
+                const element = document.getElementById(elementId);
+                const img = new Image();
+
+                img.onload = function() {
+                    // 检查图片大小
+                    if (this.width > 2000 || this.height > 2000) {
+                        console.warn(`${imageUrl} 图片过大，建议压缩到1000x1000以内`);
+                    }
+                    element.style.backgroundImage = `url('${imageUrl}')`;
+                };
+
+                img.onerror = function() {
+                    console.error(`无法加载图片: ${imageUrl}`);
+                    // 保持备用背景色
+                    alert('图片加载失败，请检查图片路径是否正确');
+                };
+
+                // 添加时间戳防止缓存问题
+                img.src = imageUrl + '?t=' + Date.now();
+            }
+
+            // 加载图片
+            loadBackgroundImage('cover-page', coverImageUrl);
+            loadBackgroundImage('detail-page', detailImageUrl);
+
+            // 添加滑动切换功能
+            let touchStartY = 0;
+            let touchEndY = 0;
+            const pages = ['cover-page', 'detail-page', 'nav-page'];
+            let currentPage = 0;
+
+            document.addEventListener('touchstart', function(e) {
+                touchStartY = e.changedTouches[0].screenY;
+            }, false);
+
+            document.addEventListener('touchend', function(e) {
+                touchEndY = e.changedTouches[0].screenY;
+                handleSwipe();
+            }, false);
+
+            function handleSwipe() {
+                const swipeThreshold = 50; // 滑动阈值（像素）
+                const diff = touchStartY - touchEndY;
+
+                if (Math.abs(diff) < swipeThreshold) return;
+
+                // 检测当前可见的页面
+                const scrollPosition = window.scrollY;
+                const windowHeight = window.innerHeight;
+
+                // 根据滚动位置判断当前页面
+                if (scrollPosition < windowHeight / 2) {
+                    currentPage = 0; // 封面
+                } else if (scrollPosition < windowHeight * 1.5) {
+                    currentPage = 1; // 详情
+                } else {
+                    currentPage = 2; // 导航
+                }
+
+                // 向上滑动（diff > 0）-> 下一页
+                // 向下滑动（diff < 0）-> 上一页
+                if (diff > 0 && currentPage < pages.length - 1) {
+                    // 上滑，去下一页
+                    scrollToPage(pages[currentPage + 1]);
+                } else if (diff < 0 && currentPage > 0) {
+                    // 下滑，去上一页
+                    scrollToPage(pages[currentPage - 1]);
+                }
+            }
+        });
+
+        // 平滑滚动到指定页面
+        function scrollToPage(pageId) {
+            const element = document.getElementById(pageId);
+            if (!element) return;
+
+            // 如果是从第一页到第二页，播放开门动画
+            const scrollPosition = window.scrollY;
+            const windowHeight = window.innerHeight;
+            const currentPage = Math.floor(scrollPosition / windowHeight);
+
+            if (currentPage === 0 && pageId === 'detail-page') {
+                // 播放开门动画，同时立即滚动到第二页
+                playDoorAnimation();
+                element.scrollIntoView({ behavior: 'auto' });
+            } else {
+                // 直接滚动
+                element.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // 播放开门动画
+        function playDoorAnimation() {
+            const doorOverlay = document.getElementById('door-overlay');
+            const doorSingle = document.getElementById('door-single');
+            const coverPage = document.getElementById('cover-page');
+
+            // 获取封面图片并设置到门上
+            const coverImage = getComputedStyle(coverPage).backgroundImage;
+            doorSingle.style.backgroundImage = coverImage;
+
+            // 显示门
+            doorOverlay.classList.add('active');
+
+            // 播放开门动画
+            setTimeout(function() {
+                doorOverlay.classList.add('opening');
+            }, 100);
+
+            // 动画完成后隐藏门
+            setTimeout(function() {
+                doorOverlay.classList.remove('active', 'opening');
+            }, 1400);
+        }
+
+        // 显示指定功能区域
+        function showSection(sectionId) {
+            // 隐藏所有功能区域
+            document.querySelectorAll('.section-container').forEach(section => {
+                section.classList.remove('active');
+            });
+            // 显示选中的区域
+            document.getElementById(sectionId).classList.add('active');
+            // 滚动到功能区域
+            document.getElementById(sectionId).scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // 音乐播放/暂停控制
+        const audio = document.getElementById('bg-music');
+        const musicBtn = document.getElementById('music-btn');
+
+        function toggleMusic() {
+            if (audio.paused) {
+                audio.play();
+                musicBtn.innerHTML = '🔊';
+            } else {
+                audio.pause();
+                musicBtn.innerHTML = '🎵';
+            }
+        }
+
+        // 默认加载时暂停音乐
+        audio.pause();
+        audio.volume = 0.3;
+
+        // --- 花瓣效果 ---
+        let petalsEnabled = true;
+        let petalInterval = null;
+        const petalColors = ['🌸', '🌺', '💮', '✿', '❀'];
+
+        function createPetal() {
+            if (!petalsEnabled) return;
+
+            const petal = document.createElement('div');
+            petal.className = 'petal';
+            petal.innerHTML = petalColors[Math.floor(Math.random() * petalColors.length)];
+            petal.style.left = Math.random() * 100 + 'vw';
+            petal.style.fontSize = (Math.random() * 10 + 12) + 'px';
+            petal.style.animation = `petalDrop ${Math.random() * 3 + 4}s linear forwards`;
+
+            // 花瓣在整个页面循环飘动
+            document.body.appendChild(petal);
+
+            // 动画结束后移除元素
+            setTimeout(() => {
+                petal.remove();
+            }, 7000);
+        }
+
+        function startPetals() {
+            if (petalInterval) return;
+            // 每300-500ms创建一个花瓣，不要太密集
+            petalInterval = setInterval(createPetal, 400);
+        }
+
+        function stopPetals() {
+            if (petalInterval) {
+                clearInterval(petalInterval);
+                petalInterval = null;
+            }
+            // 移除所有现有花瓣
+            document.querySelectorAll('.petal').forEach(p => p.remove());
+        }
+
+        function togglePetals() {
+            petalsEnabled = !petalsEnabled;
+            const btn = document.getElementById('petal-toggle');
+
+            if (petalsEnabled) {
+                startPetals();
+                btn.textContent = '🌸 花瓣飘';
+                btn.classList.add('active');
+            } else {
+                stopPetals();
+                btn.textContent = '🌸 花瓣关';
+                btn.classList.remove('active');
+            }
+        }
+
+        // 页面加载时启动花瓣效果
+        startPetals();
+
+        // 表单提交处理
+        document.getElementById('rsvp-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('🎉 报名成功！\n\n感谢您的到来，期待与您共度美好时刻！');
+            this.reset();
+            showSection('map-section'); // 提交后显示地图
+        });
+    </script>
+
+</body>
+</html>
