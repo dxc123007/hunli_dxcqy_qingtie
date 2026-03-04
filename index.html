@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我们结婚啦！</title>
+    <style>
+        /* --- 全局样式 --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "KaiTi", "楷体", "Microsoft YaHei", sans-serif;
+            background-color: #f8f4f0;
+            color: #333;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* --- 封面样式 --- */
+        #cover {
+            height: 100vh;
+            background: linear-gradient(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7)), url('https://res.hunlihu.com/mer/7RQK733vdQ'); /* 这里使用了你提供的图片链接作为背景 */
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .cover-text h1 {
+            font-size: 3.5rem;
+            color: #d22b2b;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .cover-text p {
+            font-size: 1.2rem;
+            color: #555;
+            margin-bottom: 40px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            background: #d22b2b;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background: #b02222;
+        }
+
+        /* --- 页面通用结构 --- */
+        section {
+            min-height: 100vh;
+            padding: 80px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 800px;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        /* --- 导航菜单 --- */
+        .nav-menu {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            max-width: 500px;
+            margin-top: 30px;
+        }
+
+        .nav-btn {
+            font-size: 1rem;
+            color: #d22b2b;
+            text-decoration: none;
+            cursor: pointer;
+            padding: 10px 15px;
+            border: 2px solid #d22b2b;
+            border-radius: 20px;
+            transition: 0.3s;
+        }
+
+        .nav-btn:hover {
+            background: #d22b2b;
+            color: white;
+        }
+
+        /* --- 表单样式 --- */
+        form {
+            width: 100%;
+            text-align: left;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .submit-btn {
+            width: 100%;
+            margin-top: 20px;
+            padding: 15px;
+            background: #d22b2b;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        /* --- 音乐控制 --- */
+        #music-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            font-size: 1.5rem;
+            color: #d22b2b;
+            cursor: pointer;
+            animation: beat 1.5s infinite ease-in-out;
+        }
+
+        @keyframes beat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        /* --- 地图样式 --- */
+        #map {
+            width: 100%;
+            height: 300px;
+            background-color: #eee;
+            margin-top: 20px;
+            border-radius: 10px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 1. 封面页 -->
+    <div id="cover">
+        <div class="cover-text">
+            <h1>我们结婚啦！</h1>
+            <p>诚挚邀请您见证我们的幸福时刻</p >
+            <button class="btn" onclick="scrollToSection('#page1')">开启请帖</button>
+        </div>
+    </div>
+
+    <!-- 2. 内容页 (婚礼详情与导航) -->
+    <section id="page1">
+        <div class="container">
+            <h2 style="color: #d22b2b; margin-bottom: 20px;">婚礼邀请函</h2>
+            <p style="font-size: 1.1rem; margin-bottom: 30px;">
+                尊敬的宾客，感谢您在百忙之中抽出时间。我们将于2026年5月2日举行婚礼，期待您的光临。
+            </p >
+
+            <!-- 导航菜单 -->
+            <div class="nav-menu">
+                <div class="nav-btn" onclick="scrollToSection('#rsvp')">在线回执</div>
+                <div class="nav-btn" onclick="scrollToSection('#location')">导航地图</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. 收集人数页 (RSVP) -->
+    <section id="rsvp">
+        <div class="container">
+            <h2 style="color: #d22b2b; margin-bottom: 20px;">宾客回执</h2>
+            <form>
+                <div class="form-group">
+                    <label>姓名 *</label>
+                    <input type="text" placeholder="请输入您的姓名">
+                </div>
+                <div class="form-group">
+                    <label>联系电话 *</label>
+                    <input type="tel" placeholder="请输入手机号码">
+                </div>
+                <div class="form-group">
+                    <label>出席人数 *</label>
+                    <input type="number" placeholder="例如：2">
+                </div>
+                <div class="form-group">
+                    <label>您的祝福</label>
+                    <input type="text" placeholder="留下您的美好祝愿...">
+                </div>
+                <button type="button" class="submit-btn">提交报名</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- 4. 导航页 (地图) -->
+    <section id="location">
+        <div class="container">
+            <h2 style="color: #d22b2b; margin-bottom: 20px;">婚礼地点</h2>
+            <p style="margin-bottom: 20px;">
+                婚礼将在嘉定公馆隆重举行。
+            </p >
+
+            <!-- 这里是一个占位地图，实际使用时建议替换为高德或百度地图的嵌入代码 -->
+            <div id="map">
+                <!-- 如果你有地图链接，可以在这里放一个iframe -->
+                <!-- <iframe src="你的地图链接"></iframe> -->
+                <p style="padding-top: 100px; color: #999;">地图加载中...</p >
+            </div>
+
+            <!-- 返回顶部按钮 -->
+            <button class="btn" style="margin-top: 20px;" onclick="scrollToSection('#cover')">返回封面</button>
+        </div>
+    </section>
+
+    <!-- 音乐控制按钮 -->
+    <div id="music-btn" onclick="toggleMusic()">🎵</div>
+
+    <!-- 背景音乐 (这里使用了一个在线示例链接，请替换为你自己的音乐链接) -->
+    <audio id="bg-music" loop>
+        <source src="https://www.example.com/your-wedding-music.mp3" type="audio/mpeg">
+        您的浏览器不支持音频标签。
+    </audio>
+
+    <script>
+        // 平滑滚动到指定区域
+        function scrollToSection(id) {
+            document.querySelector(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 音乐播放/暂停控制
+        const audio = document.getElementById('bg-music');
+        const musicBtn = document.getElementById('music-btn');
+
+        function toggleMusic() {
+            if (audio.paused) {
+                audio.play();
+                musicBtn.innerHTML = '🔊'; // 改为音量图标
+            } else {
+                audio.pause();
+                musicBtn.innerHTML = '🎵'; // 改为静音图标
+            }
+        }
+
+        // 默认加载时暂停音乐，防止骚扰用户
+        audio.pause();
+        audio.volume = 0.3; // 设置音量为30%
+
+        // 表单提交提示 (模拟)
+        document.querySelector('.submit-btn').addEventListener('click', function() {
+            alert('报名成功！感谢您的到来，期待与您共度良辰。');
+        });
+    </script>
+
+</body>
+</html>
